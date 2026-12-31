@@ -32,7 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
         resultsContainer.innerHTML = '';
         statusMsg.textContent = 'Generating...';
         
-        const count = 25;
+        const exactPair = lockFgCheckbox.checked && lockBgCheckbox.checked;
+        const count = exactPair ? 1 : 25;
         const targetDisagreement = disagreementFilter.value;
         const targetRange = colorRangeFilter.value;
         const wcagThresh = wcagThresholdSelect.value;
@@ -77,7 +78,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         comboCountEl.textContent = generatedCount;
-        statusMsg.textContent = generatedCount < count ? `Could only find ${generatedCount} matches in ${attempts} tries.` : '';
+        if (exactPair && generatedCount === 0) {
+            statusMsg.textContent = 'The locked color pair does not match this filter. Change the filter or unlock one color to explore alternatives.';
+        } else {
+            statusMsg.textContent = generatedCount < count ? `Could only find ${generatedCount} matches in ${attempts} tries.` : '';
+        }
     }
 
     // WCAG sample size (px), size caption, and conformance level by WCAG threshold.
