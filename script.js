@@ -111,6 +111,26 @@ document.addEventListener('DOMContentLoaded', () => {
         return wrap;
     }
 
+    function makeTypeSample(data, sizePx, weight, label) {
+        const item = document.createElement('div');
+        item.className = 'type-sample';
+
+        const sample = document.createElement('span');
+        sample.className = 'type-sample-text';
+        sample.textContent = 'Aa';
+        sample.style.color = data.fgHex;
+        sample.style.backgroundColor = data.bgHex;
+        sample.style.fontSize = sizePx + 'px';
+        sample.style.fontWeight = weight;
+        item.appendChild(sample);
+
+        const caption = document.createElement('span');
+        caption.className = 'type-sample-caption';
+        caption.textContent = label;
+        item.appendChild(caption);
+        return item;
+    }
+
     function renderCard(data, wcagSample, apcaSample) {
         const card = document.createElement('div');
         card.className = 'contrast-card';
@@ -123,6 +143,13 @@ document.addEventListener('DOMContentLoaded', () => {
         patch.style.backgroundColor = data.bgHex;
         patch.appendChild(makeAlgo('WCAG', wcagSample.size, wcagSample.caption));
         patch.appendChild(makeAlgo('APCA', apcaSample.size, apcaSample.caption));
+
+        const typeSamples = document.createElement('div');
+        typeSamples.className = 'type-samples';
+        typeSamples.appendChild(makeTypeSample(data, 16, 400, '16px regular'));
+        typeSamples.appendChild(makeTypeSample(data, 18.7, 700, '18.7px bold'));
+        typeSamples.appendChild(makeTypeSample(data, 24, 400, '24px regular'));
+        typeSamples.appendChild(makeTypeSample(data, 42, 700, '42px bold'));
 
         // Prepare clean Hex values (remove '#')
         const cleanFg = data.fgHex.replace('#', '');
@@ -161,6 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
         
         card.appendChild(patch);
+        card.appendChild(typeSamples);
         card.appendChild(details);
         resultsContainer.appendChild(card);
     }
