@@ -159,6 +159,33 @@ h1, h2 {
     white-space: nowrap;
 }
 
+.type-samples {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.type-sample {
+    min-width: 0;
+    text-align: center;
+}
+
+.type-sample-text {
+    display: block;
+    overflow: hidden;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.type-sample-caption {
+    display: block;
+    margin-top: 3px;
+    color: #333;
+    font-size: 12px;
+    line-height: 1.2;
+}
+
 .details p {
     margin: 6px 0;
     display: flex;
