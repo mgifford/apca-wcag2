@@ -35,6 +35,7 @@
             Explore how different color combinations respond to APCA & WCAG testing. <b>Note:</b> APCA is a public beta. This page is based on the February 2021 stable release. 
         </div>
         <form id="settings-form" method="get" action="./" hx-get="./" hx-trigger="change delay:150ms, keyup from:input[type='text'] changed delay:500ms" hx-swap="none" hx-replace-url="true">
+        <input type="hidden" id="sample-seed" name="seed">
         <fieldset class="featured-pair-controls">
             <legend>Featured pair (optional)</legend>
             <label for="pair-fg">FG</label>
@@ -118,7 +119,7 @@
             <button id="generate-button" class="primary-btn" type="submit">Generate matching pairs</button>
             <span id="status-msg" role="status" aria-live="polite"></span>
         </div>
-        <p class="share-note">The address-bar URL updates as you change settings. Share it to reopen this pair and sample.</p>
+        <p class="share-note">The address-bar URL updates as you change settings. Share it to reopen this pair and the same random sample.</p>
         </form>
     </div>
     

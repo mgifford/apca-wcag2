@@ -17,6 +17,7 @@ test('reads filters, thresholds, and both locked colors from a share URL', () =>
         backgroundColor: '#123456',
         pairForeground: '',
         pairBackground: '',
+        sampleSeed: null,
     });
 });
 
@@ -34,6 +35,7 @@ test('uses defaults for invalid values and ignores a lock with an invalid color'
         backgroundColor: '#aabbcc',
         pairForeground: '',
         pairBackground: '',
+        sampleSeed: null,
     });
 });
 
@@ -75,6 +77,7 @@ test('round-trips one locked color and all selected filters', () => {
         backgroundColor: '#ffffff',
         pairForeground: '',
         pairBackground: '',
+        sampleSeed: null,
     };
 
     const url = writeExplorerState('https://example.test/', initial);

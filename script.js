@@ -1,6 +1,5 @@
 import {
     hexToRgb,
-    getRandomHexColor,
     getLuminanceWCAG,
     getWCAG2Contrast,
     sRGBtoY,
@@ -15,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const resultsContainer = document.getElementById('results-container');
     const featuredContainer = document.getElementById('featured-container');
     const settingsForm = document.getElementById('settings-form');
+    const seedInput = document.getElementById('sample-seed');
     const comboCountEl = document.getElementById('combo-count');
     const generateButton = document.getElementById('generate-button');
     const statusMsg = document.getElementById('status-msg');
@@ -33,6 +33,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const pairFgInput = document.getElementById('pair-fg');
     const pairBgInput = document.getElementById('pair-bg');
 
+    function newSampleSeed() {
+        const value = new Uint32Array(1);
+        if (window.crypto?.getRandomValues) window.crypto.getRandomValues(value);
+        else value[0] = Math.floor(Math.random() * 4294967296);
+        return String(value[0]);
+    }
+
+    function createSeededColorGenerator(seedValue) {
+        let state = Number(seedValue) >>> 0;
+        return () => {
+            state += 0x6D2B79F5;
+            let value = state;
+            value = Math.imul(value ^ value >>> 15, value | 1);
+            value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+            value = (value ^ value >>> 14) >>> 0;
+            return `#${value.toString(16).padStart(8, '0').slice(-6)}`;
+        };
+    }
+
     function applyShareState() {
         const state = readExplorerState(new URLSearchParams(window.location.search));
         disagreementFilter.value = state.disagreementFilter;
@@ -45,6 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fixedBgInput.value = state.backgroundColor;
         pairFgInput.value = state.pairForeground;
         pairBgInput.value = state.pairBackground;
+        seedInput.value = state.sampleSeed ?? newSampleSeed();
     }
 
     function cssColorToHex(value) {
@@ -92,14 +112,15 @@ document.addEventListener('DOMContentLoaded', () => {
         let generatedCount = 0;
         let attempts = 0;
         const maxAttempts = 2000; 
+        const nextRandomColor = createSeededColorGenerator(seedInput.value);
         const sample = [];
         const requestedSampleCount = exactPair ? 1 : (hasFeaturedPair ? 25 : 26);
 
         while (generatedCount < requestedSampleCount && attempts < maxAttempts) {
             attempts++;
             
-            const fg = lockFgCheckbox.checked ? fixedFgInput.value : getRandomHexColor();
-            const bg = lockBgCheckbox.checked ? fixedBgInput.value : getRandomHexColor();
+            const fg = lockFgCheckbox.checked ? fixedFgInput.value : nextRandomColor();
+            const bg = lockBgCheckbox.checked ? fixedBgInput.value : nextRandomColor();
             
             const res = calculateResult(fg, bg, wcagThresh, apcaThresh);
             
@@ -285,6 +306,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.addEventListener('htmx:afterRequest', event => {
         if (event.detail.elt === settingsForm || settingsForm.contains(event.detail.elt)) generateCards();
     });
+    generateButton.addEventListener('click', () => {
+        seedInput.value = newSampleSeed();
+    });
     settingsForm.addEventListener('submit', event => {
         if (window.htmx) return;
         event.preventDefault();
@@ -293,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     function updateFallbackUrl() {
         const url = new URL(settingsForm.action, window.location.href);
-        ['filter', 'range', 'wcag', 'apca', 'lockFg', 'fg', 'lockBg', 'bg', 'pairFg', 'pairBg'].forEach(key => url.searchParams.delete(key));
+        ['filter', 'range', 'wcag', 'apca', 'lockFg', 'fg', 'lockBg', 'bg', 'pairFg', 'pairBg', 'seed'].forEach(key => url.searchParams.delete(key));
         for (const [key, value] of new FormData(settingsForm)) url.searchParams.set(key, value);
         window.history.replaceState(null, '', url);
     }
@@ -314,11 +338,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.addEventListener('popstate', () => {
         applyShareState();
+        updateFallbackUrl();
         generateCards();
     });
 
     // Initial Load
     applyShareState();
+    updateFallbackUrl();
     generateCards();
 
 });
