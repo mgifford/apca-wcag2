@@ -1,62 +1,26 @@
-# GitHub Pages Validation ✓
+# GitHub Pages validation
 
-## Conflict Resolution
-✅ **script.js** — No conflict markers, clean merge, syntax valid
-✅ **style.css** — No conflict markers, all rules properly closed
-✅ **index.html** — No conflict markers, proper HTML structure
+Use this checklist for changes that affect the published site. Do not mark the page “ready” unless the checks below were actually run and recorded in the pull request.
 
-## GitHub Pages Compatibility
-✅ **Relative paths only**
-   - `src="assets/logo.svg"` ✓
-   - `src="script.js"` ✓
-   - `src="bluesky-likes.js"` ✓
-   - `href="assets/social-card.png"` ✓
+## Automated checks
 
-✅ **No hardcoded root paths**
-   - ❌ `/assets/` — NOT used
-   - ✅ `./assets/` or `assets/` — USED
-   - ✅ Works from `https://mgifford.github.io/apca-wcag2/`
-
-✅ **Module imports work**
-   - `<script type="module" src="script.js"></script>` — Works on GitHub Pages
-   - No external imports in script.js (all math is inline)
-   - No `import` statements that would require build process
-
-✅ **CSS**
-   - All selectors standard, no CSS-in-JS
-   - No absolute paths in URLs
-   - Works on GitHub Pages
-
-✅ **Assets**
-   - logo.svg (4KB, scalable)
-   - social-card.svg (4KB, vector)
-   - social-card.png (100KB, raster for social previews)
-   - All served as static files ✓
-
-## Tests Passed
-✅ Node syntax check: `node -c script.js` → Valid
-✅ No conflict markers in any file
-✅ All relative paths confirmed
-✅ HTML structure valid
-✅ CSS complete and well-formed
-✅ Social metadata configured with PNG fallback
-
-## Ready to Deploy
-```bash
-git push origin main
+```sh
+npm test
+npm run check
 ```
 
-Site will be live at: **https://mgifford.github.io/apca-wcag2/**
+GitHub Actions runs these checks on pull requests and pushes to `main`. See [TESTING.md](./TESTING.md) for the full manual matrix.
 
----
+## Local HTTP smoke check
 
-## Post-Push Verification
-After pushing, verify:
-1. Page loads: https://mgifford.github.io/apca-wcag2/
-2. Logo displays
-3. Generate button works
-4. Social preview shows correct card
-5. Bluesky section loads likes
-6. External links work
+Start a local server from the repository root:
 
-**Status: READY FOR PRODUCTION** 🚀
+```sh
+python3 -m http.server 8010
+```
+
+Check the site under the repository path, not just at a domain root. Confirm the page, logo, favicon, social image, CSS, JavaScript modules, and third-party htmx script load; open the console and look for errors. Try the page with htmx unavailable to confirm the documented fallback.
+
+## Record results
+
+In the pull request, list the commands and browser checks you ran, and note failures or checks you could not run. A successful smoke check is not a WCAG conformance determination.
