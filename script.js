@@ -9,6 +9,7 @@ import {
     simulateColorBlindness,
 } from './lib/contrast-utils.mjs';
 import { readExplorerState } from './lib/share-state.mjs';
+import { createSeededColorGenerator } from './lib/sample-seed.mjs';
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- DOM ELEMENTS ---
@@ -72,18 +73,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.crypto?.getRandomValues) window.crypto.getRandomValues(value);
         else value[0] = Math.floor(Math.random() * 4294967296);
         return String(value[0]);
-    }
-
-    function createSeededColorGenerator(seedValue) {
-        let state = Number(seedValue) >>> 0;
-        return () => {
-            state += 0x6D2B79F5;
-            let value = state;
-            value = Math.imul(value ^ value >>> 15, value | 1);
-            value ^= value + Math.imul(value ^ value >>> 7, value | 61);
-            value = (value ^ value >>> 14) >>> 0;
-            return `#${value.toString(16).padStart(8, '0').slice(-6)}`;
-        };
     }
 
     function applyShareState() {
