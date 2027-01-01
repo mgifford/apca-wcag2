@@ -108,6 +108,12 @@ h1, h2 {
     background-color: #0056b3;
 }
 
+.share-note {
+    margin: 8px 0 0;
+    color: #333;
+    font-size: 0.9em;
+}
+
 #status-msg {
     display: block;
     margin-top: 10px;
@@ -120,6 +126,12 @@ h1, h2 {
     flex-wrap: wrap;
     gap: 20px;
     justify-content: center;
+}
+
+.sample-guidance {
+    max-width: 1200px;
+    margin: 0 auto 16px;
+    color: #333;
 }
 
 .contrast-card {
