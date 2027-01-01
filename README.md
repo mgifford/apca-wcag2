@@ -391,6 +391,6 @@ APCA is a new contrast algorithm being developed for WCAG 3.0 that aims to provi
 
 ## AI Disclosure
 
-AI tool: Codex (OpenAI), used to prepare the lock behavior and illustrative font-size and font-weight comparisons in PRs for issues #1 and #6. 
+AI tool: Codex (OpenAI), used to prepare the lock behavior, illustrative font-size and font-weight comparisons, and URL-based sharing for explorer settings. 
 
 
