@@ -19,7 +19,7 @@ This tool generates color combinations and compares how WCAG 2.x and APCA evalua
 - 🎲 **Multiple color selection modes** (random, fixed backgrounds, custom defaults)
 - 🔧 **Flexible color format support** (3-digit, 6-digit, with/without #)
 - 📈 **Debug statistics** for understanding result distributions
-- 👁️ **Color blindness simulation** (protanopia, deuteranopia, tritanopia for universal accessibility testing)
+- 👁️ **Color-vision simulation** (approximate protanopia, deuteranopia, and tritanopia previews for exploratory review)
 
 ## Quick Start
 
@@ -195,6 +195,8 @@ node apca-wcag2-diff.mjs --color-range=warm --both-pass --wcag-threshold=3.0 --c
 
 ### Color Blindness Testing
 
+The web explorer can preview approximate protanopia, deuteranopia, and tritanopia simulations. Its optional filter finds sample pairs that pass a selected WCAG or APCA threshold before simulation and fail that same threshold after simulation. These are exploratory model outputs, not a prediction of how a person sees or a conformance test. The current models represent full dichromacy and do not cover milder anomalous forms or age-related vision changes.
+
 ```bash
 # Test color combinations for deuteranopia (green-blindness, most common)
 node apca-wcag2-diff.mjs --color-blind=deuteranopia
@@ -287,7 +289,7 @@ Foreground,Background,WCAG_Score,WCAG_Pass,APCA_Score,APCA_Pass,ColorBlind_Type,
 - **Protanopia (red-blind)**: Reds often shift to browns/yellows, can improve or worsen contrast
 - **Deuteranopia (green-blind)**: Greens become dark purples/browns, often causes dramatic contrast failures
 - **Tritanopia (blue-blind)**: Blues shift to teals/cyans, sometimes improves contrast unexpectedly
-- **Universal Design**: Colors that pass normal vision + color blindness simulation ensure maximum accessibility
+- **Exploratory review**: Simulated views can help identify pairs for additional review, but they do not establish accessibility for all viewers
 
 ### Debug Statistics Example
 ```
@@ -346,19 +348,19 @@ DEBUG STATISTICS (1000 combinations tested):
 - **Palette Generation**: Use `--both-pass` with color ranges to find accessible color families
 - **Brand Color Testing**: Test specific brand colors against both systems
 - **Threshold Exploration**: Compare AA vs AAA compliance rates for different color strategies
-- **Universal Design**: Use `--color-blind` to ensure colors work for all vision types
+- **Color-vision review**: Use `--color-blind` to inspect approximate simulated output for selected types
 
 ### For Developers
 - **CSV Export**: Generate data for automated testing or design system validation
 - **Edge Case Discovery**: Find problematic color combinations before they reach production
 - **Accessibility Auditing**: Compare current WCAG compliance with future APCA standards
-- **Color Blindness QA**: Systematically test UI elements for color vision deficiency compatibility
+- **Color-vision QA**: Review interfaces with approximate simulations and verify that information does not rely on color alone
 
 ### For Researchers
 - **Algorithm Comparison**: Study systematic differences between WCAG 2.x and APCA
 - **Threshold Analysis**: Understand impact of different accessibility standards
 - **Color Psychology**: Explore how color temperature affects accessibility compliance
-- **Vision Science**: Analyze how color blindness affects contrast perception using scientific transformation models
+- **Vision simulation**: Explore how selected modeled color-vision differences can affect the displayed pair
 
 ## Contributing
 
@@ -391,6 +393,6 @@ APCA is a new contrast algorithm being developed for WCAG 3.0 that aims to provi
 
 ## AI Disclosure
 
-AI tool: Codex (OpenAI), used to prepare the lock behavior, illustrative font-size and font-weight comparisons, URL-based sharing, and featured pair exploration. 
+AI tool: Codex (OpenAI), used to prepare the lock behavior, illustrative font-size and font-weight comparisons, URL-based sharing, featured pair exploration, and the color-vision simulation filter. 
 
 

@@ -113,6 +113,22 @@
                     -->
                 </select>
             </div>
+
+            <div class="control-col vision-control">
+                <h3>Color vision simulation</h3>
+                <label for="vision-simulation">Approximate full dichromacy</label>
+                <select id="vision-simulation" name="vision">
+                    <option value="none">None</option>
+                    <option value="protanopia">Protanopia</option>
+                    <option value="deuteranopia">Deuteranopia</option>
+                    <option value="tritanopia">Tritanopia</option>
+                </select>
+                <label class="simulation-filter-label" for="filter-sim-loss">
+                    <input type="checkbox" id="filter-sim-loss" name="simFail" value="1" disabled>
+                    Only show sample pairs that lose a pass
+                </label>
+                <p class="hint">Approximate full-dichromacy simulations. They do not model milder variants, predict an individual’s vision, or represent age-related changes.</p>
+            </div>
         </div>
 
         <div class="action-bar">

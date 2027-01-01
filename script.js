@@ -6,6 +6,7 @@ import {
     getAPCAContrast,
     getColorRange,
     calculateResult,
+    simulateColorBlindness,
 } from './lib/contrast-utils.mjs';
 import { readExplorerState } from './lib/share-state.mjs';
 
@@ -32,6 +33,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const fixedBgInput = document.getElementById('fixed-bg');
     const pairFgInput = document.getElementById('pair-fg');
     const pairBgInput = document.getElementById('pair-bg');
+    const visionSimulationSelect = document.getElementById('vision-simulation');
+    const filterSimulatedLossCheckbox = document.getElementById('filter-sim-loss');
+    const VISION_LABELS = {
+        protanopia: 'protanopia',
+        deuteranopia: 'deuteranopia',
+        tritanopia: 'tritanopia',
+    };
+
+    function updateSimulationFilterAvailability() {
+        const available = visionSimulationSelect.value !== 'none';
+        filterSimulatedLossCheckbox.disabled = !available;
+        if (!available) filterSimulatedLossCheckbox.checked = false;
+    }
+
+    function getVisionSimulation(data, type, wcagThreshold, apcaThreshold) {
+        if (type === 'none') return null;
+        const foreground = simulateColorBlindness(data.fgHex, type);
+        const background = simulateColorBlindness(data.bgHex, type);
+        const result = calculateResult(foreground, background, wcagThreshold, apcaThreshold);
+        const lostWcagPass = data.wcagPass && !result.wcagPass;
+        const lostApcaPass = data.apcaPass && !result.apcaPass;
+        return {
+            type,
+            label: VISION_LABELS[type],
+            foreground,
+            background,
+            result,
+            lostWcagPass,
+            lostApcaPass,
+            lostPass: lostWcagPass || lostApcaPass,
+            lostPassLabel: [lostWcagPass && 'WCAG', lostApcaPass && 'APCA'].filter(Boolean).join(' and '),
+        };
+    }
 
     function newSampleSeed() {
         const value = new Uint32Array(1);
@@ -65,6 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
         pairFgInput.value = state.pairForeground;
         pairBgInput.value = state.pairBackground;
         seedInput.value = state.sampleSeed ?? newSampleSeed();
+        visionSimulationSelect.value = state.visionSimulation;
+        filterSimulatedLossCheckbox.checked = state.filterSimulatedLoss;
+        updateSimulationFilterAvailability();
     }
 
     function cssColorToHex(value) {
@@ -94,6 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const pairFg = pairFgText ? cssColorToHex(pairFgText) : null;
         const pairBg = pairBgText ? cssColorToHex(pairBgText) : null;
         const featuredPairError = hasFeaturedPair && (!pairFgText || !pairBgText || !pairFg || !pairBg);
+        const visionType = visionSimulationSelect.value;
+        const filterSimulatedLoss = filterSimulatedLossCheckbox.checked && visionType !== 'none';
         const targetDisagreement = disagreementFilter.value;
         const targetRange = colorRangeFilter.value;
         const wcagThresh = wcagThresholdSelect.value;
@@ -134,7 +173,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 validRange = (res.fgRange === targetRange);
             }
 
+            const visionSimulation = getVisionSimulation(res, visionType, wcagThresh, apcaThresh);
+            if (filterSimulatedLoss && !visionSimulation?.lostPass) continue;
+
             if (validDisagreement && validRange) {
+                res.visionSimulation = visionSimulation;
                 sample.push(res);
                 generatedCount++;
             }
@@ -147,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const featured = calculateResult(pairFg, pairBg, wcagThresh, apcaThresh);
                 featured.fgLabel = pairFgText;
                 featured.bgLabel = pairBgText;
+                featured.visionSimulation = getVisionSimulation(featured, visionType, wcagThresh, apcaThresh);
                 renderFeatured(featured, wcagSample, apcaSample, 'Featured pair');
             }
         } else if (sample.length) {
@@ -164,6 +208,8 @@ document.addEventListener('DOMContentLoaded', () => {
         comboCountEl.textContent = sample.length;
         if (featuredPairError) {
             // The specific invalid-field message above is more useful than a sample count.
+        } else if (filterSimulatedLoss && generatedCount === 0) {
+            statusMsg.textContent = `No sample pair matched the current filters and lost a selected pass under the ${VISION_LABELS[visionType]} simulation in ${attempts} tries.`;
         } else if (exactPair && generatedCount === 0) {
             statusMsg.textContent = 'The locked color pair does not match this filter. Change the filter or unlock one color to explore alternatives.';
         } else {
@@ -268,6 +314,14 @@ document.addEventListener('DOMContentLoaded', () => {
         // 2. APCA Link (Contrast.tools)
         // Format: https://contrast.tools/?text=FG&background=BG
         const apcaUrl = `https://contrast.tools/?text=${cleanFg}&background=${cleanBg}`;
+        const simulation = data.visionSimulation;
+        const simulationDetails = simulation ? `
+            <div class="simulation-result">
+                <strong>Approximate ${simulation.label} simulation</strong>
+                <span class="simulation-flag ${simulation.lostPass ? 'fail' : 'pass'}">${simulation.lostPass ? `Loses ${simulation.lostPassLabel} pass` : 'No selected pass is lost'}</span>
+                <div class="simulation-preview" style="color:${simulation.foreground};background-color:${simulation.background}">Aa</div>
+                <p>Simulated WCAG ${simulation.result.wcagRatio}: ${simulation.result.wcagPass ? 'PASS' : 'FAIL'}; APCA Lc ${simulation.result.apcaScore}: ${simulation.result.apcaPass ? 'PASS' : 'FAIL'}.</p>
+            </div>` : '';
 
         // 2b. Alt APCA Link (apcacontrast.com official demo tool)
         // Format: https://apcacontrast.com/?BG=abcdef&TXT=123456&DEV=G4g 
@@ -286,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span>APCA Lc ${data.apcaScore}</span>
                 <span class="tag ${data.apcaPass ? 'pass' : 'fail'}">${data.apcaPass ? 'PASS' : 'FAIL'}</span>
             </p>
+            ${simulationDetails}
             
             <div class="links-row">
                 <a href="${wcagUrl}" target="_blank" class="link-btn" title="Verify at OddContrast">Check WCAG ↗</a>
@@ -306,6 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.addEventListener('htmx:afterRequest', event => {
         if (event.detail.elt === settingsForm || settingsForm.contains(event.detail.elt)) generateCards();
     });
+    visionSimulationSelect.addEventListener('change', updateSimulationFilterAvailability);
     generateButton.addEventListener('click', () => {
         seedInput.value = newSampleSeed();
     });
@@ -317,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     function updateFallbackUrl() {
         const url = new URL(settingsForm.action, window.location.href);
-        ['filter', 'range', 'wcag', 'apca', 'lockFg', 'fg', 'lockBg', 'bg', 'pairFg', 'pairBg', 'seed'].forEach(key => url.searchParams.delete(key));
+        ['filter', 'range', 'wcag', 'apca', 'lockFg', 'fg', 'lockBg', 'bg', 'pairFg', 'pairBg', 'seed', 'vision', 'simFail'].forEach(key => url.searchParams.delete(key));
         for (const [key, value] of new FormData(settingsForm)) url.searchParams.set(key, value);
         window.history.replaceState(null, '', url);
     }

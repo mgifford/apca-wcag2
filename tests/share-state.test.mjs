@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readExplorerState, writeExplorerState } from '../lib/share-state.mjs';
 
 test('reads filters, thresholds, and both locked colors from a share URL', () => {
-    const params = new URLSearchParams('filter=both_pass&range=green&wcag=7.0&apca=75&lockFg=1&fg=%23aabbcc&lockBg=1&bg=%23123456');
+    const params = new URLSearchParams('filter=both_pass&range=green&wcag=7.0&apca=75&lockFg=1&fg=%23aabbcc&lockBg=1&bg=%23123456&vision=deuteranopia&simFail=1');
 
     assert.deepEqual(readExplorerState(params), {
         disagreementFilter: 'both_pass',
@@ -18,11 +18,13 @@ test('reads filters, thresholds, and both locked colors from a share URL', () =>
         pairForeground: '',
         pairBackground: '',
         sampleSeed: null,
+        visionSimulation: 'deuteranopia',
+        filterSimulatedLoss: true,
     });
 });
 
 test('uses defaults for invalid values and ignores a lock with an invalid color', () => {
-    const params = new URLSearchParams('filter=unknown&range=unknown&wcag=99&apca=15&lockFg=1&fg=red&lockBg=1&bg=%23abc');
+    const params = new URLSearchParams('filter=unknown&range=unknown&wcag=99&apca=15&lockFg=1&fg=red&lockBg=1&bg=%23abc&vision=unknown&simFail=1');
 
     assert.deepEqual(readExplorerState(params), {
         disagreementFilter: 'all',
@@ -36,6 +38,8 @@ test('uses defaults for invalid values and ignores a lock with an invalid color'
         pairForeground: '',
         pairBackground: '',
         sampleSeed: null,
+        visionSimulation: 'none',
+        filterSimulatedLoss: false,
     });
 });
 
@@ -49,6 +53,8 @@ test('writes current settings while preserving unrelated query values and the ha
         foregroundColor: '#112233',
         lockBackground: true,
         backgroundColor: '#445566',
+        visionSimulation: 'tritanopia',
+        filterSimulatedLoss: true,
     });
 
     assert.equal(url.origin, 'https://example.test');
@@ -63,6 +69,8 @@ test('writes current settings while preserving unrelated query values and the ha
     assert.equal(url.searchParams.has('fg'), false);
     assert.equal(url.searchParams.get('lockBg'), '1');
     assert.equal(url.searchParams.get('bg'), '#445566');
+    assert.equal(url.searchParams.get('vision'), 'tritanopia');
+    assert.equal(url.searchParams.get('simFail'), '1');
 });
 
 test('round-trips one locked color and all selected filters', () => {
@@ -78,6 +86,8 @@ test('round-trips one locked color and all selected filters', () => {
         pairForeground: '',
         pairBackground: '',
         sampleSeed: null,
+        visionSimulation: 'protanopia',
+        filterSimulatedLoss: true,
     };
 
     const url = writeExplorerState('https://example.test/', initial);
