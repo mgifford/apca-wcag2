@@ -7,6 +7,7 @@
     <meta name="description" content="Generate color pairs and compare WCAG 2.x ratios against APCA Lc thresholds. Filter disagreements, lock colors, and verify results with external tools.">
     <link rel="canonical" href="https://mgifford.github.io/apca-wcag2/">
     <meta name="theme-color" content="#0f172a">
+    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://mgifford.github.io/apca-wcag2/">
@@ -33,16 +34,26 @@
         <div class="Messages">
             Explore how different color combinations respond to APCA & WCAG testing. <b>Note:</b> APCA is a public beta. This page is based on the February 2021 stable release. 
         </div>
+        <form id="settings-form" method="get" action="./" hx-get="./" hx-trigger="change delay:150ms, keyup from:input[type='text'] changed delay:500ms" hx-swap="none" hx-replace-url="true">
+        <input type="hidden" id="sample-seed" name="seed">
+        <fieldset class="featured-pair-controls">
+            <legend>Featured pair (optional)</legend>
+            <label for="pair-fg">FG</label>
+            <input type="text" id="pair-fg" name="pairFg" autocomplete="off" placeholder="#794d54 or oklch(45% 0.08 20)">
+            <label for="pair-bg">BG</label>
+            <input type="text" id="pair-bg" name="pairBg" autocomplete="off" placeholder="#d2f4df or color(display-p3 0.8 0.94 0.86)">
+            <p>Enter any opaque CSS color. Leave both blank to feature the hardest to read pair in the generated sample.</p>
+        </fieldset>
         <div class="config-bar">
             <div class="lock-group">
-                <input type="checkbox" id="lock-fg" title="Lock Foreground Color">
+                <input type="checkbox" id="lock-fg" name="lockFg" value="1" title="Lock Foreground Color">
                 <label for="fixed-fg"><strong>Lock Foreground:</strong></label>
-                <input type="color" id="fixed-fg" value="#000000">
+                <input type="color" id="fixed-fg" name="fg" value="#000000">
             </div>
             <div class="lock-group">
-                <input type="checkbox" id="lock-bg" title="Lock Background Color">
+                <input type="checkbox" id="lock-bg" name="lockBg" value="1" title="Lock Background Color">
                 <label for="fixed-bg"><strong>Lock Background:</strong></label>
-                <input type="color" id="fixed-bg" value="#ffffff">
+                <input type="color" id="fixed-bg" name="bg" value="#ffffff">
             </div>
         </div>
 
@@ -54,7 +65,7 @@
             
             <div class="control-col">
                 <h3>Filter Disagreements</h3>
-                <select id="disagreement-filter">
+                <select id="disagreement-filter" name="filter">
                     <option value="all">Show Random (No Filter)</option>
                     <option value="wcag_pass_apca_fail">WCAG passes, APCA fails</option>
                     <option value="apca_pass_wcag_fail">APCA passes, WCAG fails</option>
@@ -65,7 +76,7 @@
             
             <div class="control-col">
                 <h3>Color Range</h3>
-                <select id="color-range-filter">
+                <select id="color-range-filter" name="range">
                     <option value="any">Any</option>
                     <option value="red">Red</option>
                     <option value="green">Green</option>
@@ -80,7 +91,7 @@
 
             <div class="control-col">
                 <h3>WCAG Threshold</h3>
-                <select id="wcag-threshold">
+                <select id="wcag-threshold" name="wcag">
                     <option value="4.5">AA (4.5)</option>
                     <option value="3.0">AA Large (3.0)</option>
                     <option value="7.0">AAA (7.0)</option>
@@ -89,7 +100,7 @@
             
             <div class="control-col">
                 <h3>APCA Threshold (Lc)</h3>
-                <select id="apca-threshold">
+                <select id="apca-threshold" name="apca">
                     <option value="45" data-size="32" data-level="Basic">Basic Large (Lc ±45)</option>
                     <option value="60" data-size="20" data-level="Basic" selected>Basic Medium (Lc ±60)</option>
                     <option value="75" data-size="16" data-level="Basic">Basic Small (Lc ±75)</option>
@@ -105,13 +116,15 @@
         </div>
 
         <div class="action-bar">
-            <button id="generate-button" class="primary-btn">Generate matching pairs</button>
+            <button id="generate-button" class="primary-btn" type="submit">Generate matching pairs</button>
             <span id="status-msg" role="status" aria-live="polite"></span>
         </div>
-        <p class="share-note">The address-bar URL updates as you change filters and locked colors. Share it to reopen these settings.</p>
+        <p class="share-note">The address-bar URL updates as you change settings. Share it to reopen this pair and the same random sample.</p>
+        </form>
     </div>
     
     <p class="sample-guidance">The type samples compare the same color pair at four sizes and weights. They are illustrative; each APCA score uses the selected Lc threshold and does not calculate a font-specific score.</p>
+    <section id="featured-container" aria-label="Featured color pair"></section>
     <div id="results-container"></div>
     <br /><br />
     <footer class="site-footer">
