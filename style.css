@@ -177,7 +177,7 @@ h1, h2 {
 
 #results-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: stretch;
     gap: 18px;
     max-width: 1600px;
@@ -526,6 +526,22 @@ h1, h2 {
     .featured-pair-controls p {
         grid-column: 1;
     }
+}
+
+@media (max-width: 1359px) {
+    #results-container { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1079px) {
+    #results-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 799px) {
+    #results-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 539px) {
+    #results-container { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 760px) {

@@ -10,6 +10,7 @@ import {
 } from './lib/contrast-utils.mjs';
 import { readExplorerState } from './lib/share-state.mjs';
 import { createSeededColorGenerator } from './lib/sample-seed.mjs';
+import { completeRowCount, gridColumnCount } from './lib/grid-layout.mjs';
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- DOM ELEMENTS ---
@@ -145,7 +146,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const featuredPairIsOnlyLockedPair = exactPair && pairFg && pairBg &&
             pairFg.toLowerCase() === fixedFgInput.value.toLowerCase() &&
             pairBg.toLowerCase() === fixedBgInput.value.toLowerCase();
-        const requestedSampleCount = featuredPairIsOnlyLockedPair ? 0 : (exactPair ? 1 : (hasFeaturedPair ? 25 : 26));
+        const gridCount = gridColumnCount(window.innerWidth);
+        const requestedGridCount = completeRowCount(25, gridCount);
+        const requestedSampleCount = featuredPairIsOnlyLockedPair ? 0 : (exactPair ? 1 : requestedGridCount + (hasFeaturedPair ? 0 : 1));
 
         while (generatedCount < requestedSampleCount && attempts < maxAttempts) {
             attempts++;
