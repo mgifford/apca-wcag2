@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" aria-labelledby="title desc" viewBox="0 0 256 256"><title id="title">APCA-WCAG2 Venn logo mark</title><desc id="desc">Two overlapping circles with highlighted overlap and inward-positioned warning and check badges.</desc><defs><filter id="softShadow" width="140%" height="140%" x="-20%" y="-20%"><feDropShadow dx="0" dy="6" flood-color="#000" flood-opacity=".25" stdDeviation="6"/></filter><style>.badgeStroke,.stroke{stroke:#0b1220;stroke-width:8;stroke-linejoin:round}.badgeStroke{stroke-width:6;stroke-linecap:round}</style></defs><path fill="none" d="M0 0h256v256H0z"/><g filter="url(#softShadow)"><circle cx="104" cy="120" r="76" fill="#4f46e5" class="stroke" opacity=".85"/><circle cx="152" cy="120" r="76" fill="#06b6d4" class="stroke" opacity=".85"/><path fill="#a78bfa" d="M128 58c21 13 36 36 36 62s-15 49-36 62c-21-13-36-36-36-62s15-49 36-62Z" class="stroke" opacity=".85"/></g><g filter="url(#softShadow)" transform="translate(52 52)"><circle r="26" fill="#facc15" class="badgeStroke"/><path stroke="#0b1220" stroke-linecap="round" stroke-width="6" d="M0-12V2"/><circle cy="10" r="3.5" fill="#0b1220"/></g><g filter="url(#softShadow)" transform="translate(204 204)"><circle r="26" fill="#22c55e" class="badgeStroke"/><path fill="none" stroke="#0b1220" stroke-linecap="round" stroke-linejoin="round" stroke-width="7" d="m-10 1 7 7L11-8"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="logo-title logo-desc">
+  <title id="logo-title">Contrast comparison mark</title>
+  <desc id="logo-desc">Two overlapping color fields represent the comparison between WCAG 2.x and APCA.</desc>
+  <rect x="9" y="9" width="110" height="110" rx="26" fill="#f3f6f8" stroke="#263746" stroke-width="6"/>
+  <circle cx="48" cy="63" r="34" fill="#176b87"/>
+  <circle cx="80" cy="63" r="34" fill="#7655a6"/>
+  <path d="M64 34c12 8 19 17 19 29s-7 22-19 30c-12-8-19-18-19-30s7-21 19-29Z" fill="#f6cc62" stroke="#263746" stroke-width="3"/>
+  <path d="M42 97h44" stroke="#263746" stroke-width="5" stroke-linecap="round"/>
+</svg>
