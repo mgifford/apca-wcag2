@@ -9,9 +9,10 @@ Run from the repository root:
 ```sh
 npm test
 npm run check
+npm run test:browser
 ```
 
-`npm test` covers pure contrast calculations, color-vision transforms, share-state parsing/serialization, and deterministic sample generation. `npm run check` parses the browser and utility modules. GitHub Actions runs both commands on pushes to `main` and pull requests.
+`npm test` covers pure contrast calculations, color-vision transforms, share-state parsing/serialization, and deterministic sample generation. `npm run check` parses the browser and utility modules. `npm run test:browser` starts a local HTTP server through Playwright, exercises direct URL restoration and the no-htmx fallback, checks invalid CSS color feedback, and runs an axe scan for critical and serious WCAG 2.x violations. GitHub Actions runs the unit and browser commands on pushes to `main` and pull requests.
 
 ## Browser and manual review
 
