@@ -45,7 +45,12 @@
             <input type="text" id="pair-fg" name="pairFg" autocomplete="off" placeholder="#794d54 or oklch(45% 0.08 20)">
             <label for="pair-bg">BG</label>
             <input type="text" id="pair-bg" name="pairBg" autocomplete="off" placeholder="#d2f4df or color(display-p3 0.8 0.94 0.86)">
+            <label for="dark-fg">Dark FG</label>
+            <input type="text" id="dark-fg" name="darkFg" autocomplete="off" placeholder="#f5e6a8 or oklch(90% 0.08 90)">
+            <label for="dark-bg">Dark BG</label>
+            <input type="text" id="dark-bg" name="darkBg" autocomplete="off" placeholder="#171b24 or color(display-p3 0.08 0.1 0.14)">
             <p>Enter any opaque CSS color. Leave both blank to feature the hardest to read pair in the generated sample.</p>
+            <p>Optional dark pair values are shown beside the light pair. The page theme does not change either pair's scores.</p>
         </fieldset>
         <div class="config-bar">
             <div class="lock-group">
@@ -127,6 +132,17 @@
                     Only show sample pairs that lose a pass
                 </label>
                 <p class="hint">Approximate full-dichromacy simulations. They do not model milder variants, predict an individual’s vision, or represent age-related changes.</p>
+            </div>
+
+            <div class="control-col theme-control">
+                <h3>Explorer theme</h3>
+                <label for="theme-select">Page color scheme</label>
+                <select id="theme-select" name="theme">
+                    <option value="system">System preference</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                </select>
+                <p class="hint">This changes the interface only. WCAG and APCA always use the pair colors shown on each card.</p>
             </div>
         </div>
 
