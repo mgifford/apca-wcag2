@@ -6,7 +6,7 @@ A Node.js tool to compare contrast calculations between **WCAG 2.x** and **APCA 
 
 This tool generates color combinations and compares how WCAG 2.x and APCA evaluate their contrast ratios. It's designed to help accessibility professionals understand the differences between these two contrast evaluation methods and identify edge cases where they disagree.
 
-**Why this matters:** WCAG 3.0 is expected to include APCA as the new contrast algorithm, replacing the current WCAG 2.x contrast ratio calculations. Understanding where these systems disagree helps prepare for this transition.
+**Why this matters:** WCAG 2.x and APCA use different contrast models. The WCAG 3 Working Draft has not selected a contrast algorithm, so this tool is an educational comparison and does not establish WCAG 3 conformance. Use the applicable WCAG 2.x success criterion for conformance decisions.
 
 ## Features
 
@@ -253,6 +253,13 @@ Foreground,Background,WCAG_Score,WCAG_Pass,APCA_Score,APCA_Pass,ColorBlind_Type,
 
 ## Understanding the Results
 
+### Interpretation and conformance
+
+This explorer compares WCAG 2.x contrast ratios with APCA Lc thresholds. The selected PASS or FAIL label applies only to the numerical cutoff chosen in the controls; it is not a verdict about every text size, font, component, or accessibility requirement on a page. APCA output and the type samples are exploratory results, not WCAG 3 conformance results.
+
+For normative decisions, use the applicable [WCAG 2.2 Contrast (Minimum) criterion](https://www.w3.org/TR/WCAG22/#contrast-minimum) and its [Understanding Contrast (Minimum) guidance](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). The current [WCAG 3 Working Draft text contrast section](https://www.w3.org/TR/wcag-3.0/#text-contrast-sufficient-minimum) leaves the contrast algorithm undetermined. Check the linked W3C material for current publication status.
+
+
 ### Default Thresholds
 - **WCAG 2.x**: Contrast ratio ≥ 4.5 (AA standard, configurable: 3.0, 4.5, 7.0)
 - **APCA**: Lightness contrast (Lc) ≥ 60 (default, configurable: 45, 60, 75, 90)
@@ -384,7 +391,7 @@ This tool is designed for accessibility research and education. Contributions we
 
 ## About APCA
 
-APCA is a new contrast algorithm being developed for WCAG 3.0 that aims to provide more accurate contrast predictions based on human vision research. Learn more:
+APCA is a contrast algorithm under ongoing development and evaluation. This project uses it for comparison and education; it does not claim that APCA has been adopted for WCAG 3. Learn more:
 
 - [APCA Documentation](https://github.com/Myndex/SAPC-APCA)
 - [Why APCA](https://github.com/Myndex/SAPC-APCA/blob/master/documentation/WhyAPCA.md)
