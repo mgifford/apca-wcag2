@@ -41,6 +41,37 @@ h1, h2 {
     margin-bottom: 20px;
 }
 
+.featured-pair-controls {
+    display: grid;
+    grid-template-columns: auto minmax(180px, 1fr) auto minmax(180px, 1fr);
+    align-items: center;
+    gap: 10px;
+    margin: 0 auto 20px;
+    max-width: 760px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px 16px;
+}
+
+.featured-pair-controls legend {
+    font-weight: 700;
+}
+
+.featured-pair-controls input {
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid #888;
+    border-radius: 5px;
+    font: inherit;
+}
+
+.featured-pair-controls p {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #444;
+    font-size: 0.9em;
+}
+
 .lock-group {
     display: flex;
     align-items: center;
@@ -126,6 +157,26 @@ h1, h2 {
     flex-wrap: wrap;
     gap: 20px;
     justify-content: center;
+}
+
+#featured-container {
+    max-width: 1200px;
+    margin: 0 auto 24px;
+}
+
+#featured-container h2 {
+    margin-bottom: 6px;
+}
+
+.featured-explanation {
+    text-align: center;
+    margin: 0 0 12px;
+}
+
+.featured-card {
+    width: min(100%, 560px);
+    margin: 0 auto;
+    border: 2px solid #64748b;
 }
 
 .sample-guidance {
@@ -351,5 +402,13 @@ h1, h2 {
     .lock-group {
         width: 100%;
         justify-content: flex-start;
+    }
+
+    .featured-pair-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .featured-pair-controls p {
+        grid-column: 1;
     }
 }

@@ -8,11 +8,13 @@ import {
     getColorRange,
     calculateResult,
 } from './lib/contrast-utils.mjs';
-import { readExplorerState, writeExplorerState } from './lib/share-state.mjs';
+import { readExplorerState } from './lib/share-state.mjs';
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- DOM ELEMENTS ---
     const resultsContainer = document.getElementById('results-container');
+    const featuredContainer = document.getElementById('featured-container');
+    const settingsForm = document.getElementById('settings-form');
     const comboCountEl = document.getElementById('combo-count');
     const generateButton = document.getElementById('generate-button');
     const statusMsg = document.getElementById('status-msg');
@@ -28,6 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const fixedFgInput = document.getElementById('fixed-fg');
     const lockBgCheckbox = document.getElementById('lock-bg');
     const fixedBgInput = document.getElementById('fixed-bg');
+    const pairFgInput = document.getElementById('pair-fg');
+    const pairBgInput = document.getElementById('pair-bg');
 
     function applyShareState() {
         const state = readExplorerState(new URLSearchParams(window.location.search));
@@ -39,33 +43,37 @@ document.addEventListener('DOMContentLoaded', () => {
         fixedFgInput.value = state.foregroundColor;
         lockBgCheckbox.checked = state.lockBackground;
         fixedBgInput.value = state.backgroundColor;
+        pairFgInput.value = state.pairForeground;
+        pairBgInput.value = state.pairBackground;
     }
 
-    function getShareState() {
-        return {
-            disagreementFilter: disagreementFilter.value,
-            colorRangeFilter: colorRangeFilter.value,
-            wcagThreshold: wcagThresholdSelect.value,
-            apcaThreshold: apcaThresholdSelect.value,
-            lockForeground: lockFgCheckbox.checked,
-            foregroundColor: fixedFgInput.value,
-            lockBackground: lockBgCheckbox.checked,
-            backgroundColor: fixedBgInput.value,
-        };
-    }
-
-    function updateShareUrl() {
-        const url = writeExplorerState(window.location.href, getShareState());
-        window.history.replaceState(null, '', url);
-        return url.toString();
+    function cssColorToHex(value) {
+        const color = value.trim();
+        if (!color || !CSS.supports('color', color) || /^(currentcolor|inherit|initial|unset)$/i.test(color) || /\bvar\s*\(/i.test(color)) return null;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        if (!context) return null;
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b, alpha] = context.getImageData(0, 0, 1, 1).data;
+        if (alpha !== 255) return null;
+        return `#${[r, g, b].map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
     }
 
     function generateCards() {
         resultsContainer.innerHTML = '';
+        featuredContainer.innerHTML = '';
         statusMsg.textContent = 'Generating...';
         
         const exactPair = lockFgCheckbox.checked && lockBgCheckbox.checked;
-        const count = exactPair ? 1 : 25;
+        const pairFgText = pairFgInput.value.trim();
+        const pairBgText = pairBgInput.value.trim();
+        const hasFeaturedPair = Boolean(pairFgText || pairBgText);
+        const pairFg = pairFgText ? cssColorToHex(pairFgText) : null;
+        const pairBg = pairBgText ? cssColorToHex(pairBgText) : null;
+        const featuredPairError = hasFeaturedPair && (!pairFgText || !pairBgText || !pairFg || !pairBg);
         const targetDisagreement = disagreementFilter.value;
         const targetRange = colorRangeFilter.value;
         const wcagThresh = wcagThresholdSelect.value;
@@ -84,8 +92,10 @@ document.addEventListener('DOMContentLoaded', () => {
         let generatedCount = 0;
         let attempts = 0;
         const maxAttempts = 2000; 
+        const sample = [];
+        const requestedSampleCount = exactPair ? 1 : (hasFeaturedPair ? 25 : 26);
 
-        while (generatedCount < count && attempts < maxAttempts) {
+        while (generatedCount < requestedSampleCount && attempts < maxAttempts) {
             attempts++;
             
             const fg = lockFgCheckbox.checked ? fixedFgInput.value : getRandomHexColor();
@@ -104,16 +114,39 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (validDisagreement && validRange) {
-                renderCard(res, wcagSample, apcaSample);
+                sample.push(res);
                 generatedCount++;
             }
         }
+
+        if (hasFeaturedPair) {
+            if (featuredPairError) {
+                statusMsg.textContent = 'Enter a valid, opaque CSS color for both FG and BG to show the featured pair.';
+            } else {
+                const featured = calculateResult(pairFg, pairBg, wcagThresh, apcaThresh);
+                featured.fgLabel = pairFgText;
+                featured.bgLabel = pairBgText;
+                renderFeatured(featured, wcagSample, apcaSample, 'Featured pair');
+            }
+        } else if (sample.length) {
+            const hardestIndex = sample.reduce((bestIndex, result, index) => {
+                const score = Math.min(Number(result.wcagRatio) / Number(wcagThresh), Math.abs(Number(result.apcaScore)) / Number(apcaThresh));
+                const best = sample[bestIndex];
+                const bestScore = Math.min(Number(best.wcagRatio) / Number(wcagThresh), Math.abs(Number(best.apcaScore)) / Number(apcaThresh));
+                return score < bestScore ? index : bestIndex;
+            }, 0);
+            const [hardest] = sample.splice(hardestIndex, 1);
+            renderFeatured(hardest, wcagSample, apcaSample, 'Hardest to read in this sample');
+        }
+        sample.forEach(result => renderCard(result, wcagSample, apcaSample, resultsContainer));
         
-        comboCountEl.textContent = generatedCount;
-        if (exactPair && generatedCount === 0) {
+        comboCountEl.textContent = sample.length;
+        if (featuredPairError) {
+            // The specific invalid-field message above is more useful than a sample count.
+        } else if (exactPair && generatedCount === 0) {
             statusMsg.textContent = 'The locked color pair does not match this filter. Change the filter or unlock one color to explore alternatives.';
         } else {
-            statusMsg.textContent = generatedCount < count ? `Could only find ${generatedCount} matches in ${attempts} tries.` : '';
+            statusMsg.textContent = generatedCount < requestedSampleCount ? `Could only find ${generatedCount} matches in ${attempts} tries.` : '';
         }
     }
 
@@ -163,9 +196,29 @@ document.addEventListener('DOMContentLoaded', () => {
         return item;
     }
 
-    function renderCard(data, wcagSample, apcaSample) {
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+    function renderFeatured(data, wcagSample, apcaSample, heading) {
+        const sectionHeading = document.createElement('h2');
+        sectionHeading.id = 'featured-heading';
+        sectionHeading.textContent = heading;
+        featuredContainer.appendChild(sectionHeading);
+        const explanation = document.createElement('p');
+        explanation.className = 'featured-explanation';
+        explanation.textContent = heading === 'Hardest to read in this sample'
+            ? 'This is the pair with the lowest normalized WCAG or APCA score among the generated sample.'
+            : 'This pair is shared separately from the random sample filters below.';
+        featuredContainer.appendChild(explanation);
+        renderCard(data, wcagSample, apcaSample, featuredContainer, true);
+    }
+
+    function renderCard(data, wcagSample, apcaSample, destination = resultsContainer, isFeatured = false) {
         const card = document.createElement('div');
-        card.className = 'contrast-card';
+        card.className = isFeatured ? 'contrast-card featured-card' : 'contrast-card';
+        const fgLabel = data.fgLabel || data.fgHex;
+        const bgLabel = data.bgLabel || data.bgHex;
 
         // One full-width color field holding both algorithm samples, each at the
         // size selected in its own threshold (WCAG and APCA sizes differ).
@@ -203,7 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const details = document.createElement('div');
         details.className = 'details';
         details.innerHTML = `
-            <p>FG ${data.fgHex} <br> BG ${data.bgHex}</p>
+            <p>FG ${escapeHTML(fgLabel)} <br> BG ${escapeHTML(bgLabel)}</p>
             <p>
                 <span>WCAG ${data.wcagRatio} (${wcagSample.level})</span>
                 <span class="tag ${data.wcagPass ? 'pass' : 'fail'}">${data.wcagPass ? 'PASS' : 'FAIL'}</span>
@@ -222,29 +275,47 @@ document.addEventListener('DOMContentLoaded', () => {
         card.appendChild(patch);
         card.appendChild(typeSamples);
         card.appendChild(details);
-        resultsContainer.appendChild(card);
+        destination.appendChild(card);
     }
 
     // --- EVENT LISTENERS ---
     
-    // Generate Button
-    generateButton.addEventListener('click', generateCards);
-
-    function handleSettingsChange() {
-        updateShareUrl();
+    // htmx serializes the GET form into a shareable URL as controls change.
+    // The app computes cards locally because GitHub Pages is a static host.
+    document.body.addEventListener('htmx:afterRequest', event => {
+        if (event.detail.elt === settingsForm || settingsForm.contains(event.detail.elt)) generateCards();
+    });
+    settingsForm.addEventListener('submit', event => {
+        if (window.htmx) return;
+        event.preventDefault();
+        updateFallbackUrl();
         generateCards();
+    });
+    function updateFallbackUrl() {
+        const url = new URL(settingsForm.action, window.location.href);
+        ['filter', 'range', 'wcag', 'apca', 'lockFg', 'fg', 'lockBg', 'bg', 'pairFg', 'pairBg'].forEach(key => url.searchParams.delete(key));
+        for (const [key, value] of new FormData(settingsForm)) url.searchParams.set(key, value);
+        window.history.replaceState(null, '', url);
     }
-
-    [
-        disagreementFilter,
-        colorRangeFilter,
-        wcagThresholdSelect,
-        apcaThresholdSelect,
-        lockFgCheckbox,
-        fixedFgInput,
-        lockBgCheckbox,
-        fixedBgInput,
-    ].forEach(control => control.addEventListener('change', handleSettingsChange));
+    if (!window.htmx) {
+        settingsForm.addEventListener('change', () => {
+            updateFallbackUrl();
+            generateCards();
+        });
+        let inputTimer;
+        settingsForm.addEventListener('input', event => {
+            if (!event.target.matches('input[type="text"]')) return;
+            window.clearTimeout(inputTimer);
+            inputTimer = window.setTimeout(() => {
+                updateFallbackUrl();
+                generateCards();
+            }, 500);
+        });
+    }
+    window.addEventListener('popstate', () => {
+        applyShareState();
+        generateCards();
+    });
 
     // Initial Load
     applyShareState();
