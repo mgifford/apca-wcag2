@@ -17,9 +17,12 @@ test('reads filters, thresholds, and both locked colors from a share URL', () =>
         backgroundColor: '#123456',
         pairForeground: '',
         pairBackground: '',
+        darkPairForeground: '',
+        darkPairBackground: '',
         sampleSeed: null,
         visionSimulation: 'deuteranopia',
         filterSimulatedLoss: true,
+        theme: 'system',
     });
 });
 
@@ -37,9 +40,12 @@ test('uses defaults for invalid values and ignores a lock with an invalid color'
         backgroundColor: '#aabbcc',
         pairForeground: '',
         pairBackground: '',
+        darkPairForeground: '',
+        darkPairBackground: '',
         sampleSeed: null,
         visionSimulation: 'none',
         filterSimulatedLoss: false,
+        theme: 'system',
     });
 });
 
@@ -55,6 +61,9 @@ test('writes current settings while preserving unrelated query values and the ha
         backgroundColor: '#445566',
         visionSimulation: 'tritanopia',
         filterSimulatedLoss: true,
+        darkPairForeground: 'oklch(90% 0.08 90)',
+        darkPairBackground: '#171b24',
+        theme: 'dark',
     });
 
     assert.equal(url.origin, 'https://example.test');
@@ -71,6 +80,9 @@ test('writes current settings while preserving unrelated query values and the ha
     assert.equal(url.searchParams.get('bg'), '#445566');
     assert.equal(url.searchParams.get('vision'), 'tritanopia');
     assert.equal(url.searchParams.get('simFail'), '1');
+    assert.equal(url.searchParams.get('darkFg'), 'oklch(90% 0.08 90)');
+    assert.equal(url.searchParams.get('darkBg'), '#171b24');
+    assert.equal(url.searchParams.get('theme'), 'dark');
 });
 
 test('round-trips one locked color and all selected filters', () => {
@@ -88,6 +100,9 @@ test('round-trips one locked color and all selected filters', () => {
         sampleSeed: null,
         visionSimulation: 'protanopia',
         filterSimulatedLoss: true,
+        darkPairForeground: '',
+        darkPairBackground: '',
+        theme: 'system',
     };
 
     const url = writeExplorerState('https://example.test/', initial);

@@ -34,6 +34,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const fixedBgInput = document.getElementById('fixed-bg');
     const pairFgInput = document.getElementById('pair-fg');
     const pairBgInput = document.getElementById('pair-bg');
+    const darkFgInput = document.getElementById('dark-fg');
+    const darkBgInput = document.getElementById('dark-bg');
+    const themeSelect = document.getElementById('theme-select');
     const visionSimulationSelect = document.getElementById('vision-simulation');
     const filterSimulatedLossCheckbox = document.getElementById('filter-sim-loss');
     const VISION_LABELS = {
@@ -87,10 +90,18 @@ document.addEventListener('DOMContentLoaded', () => {
         fixedBgInput.value = state.backgroundColor;
         pairFgInput.value = state.pairForeground;
         pairBgInput.value = state.pairBackground;
+        darkFgInput.value = state.darkPairForeground;
+        darkBgInput.value = state.darkPairBackground;
+        themeSelect.value = state.theme;
+        applyTheme();
         seedInput.value = state.sampleSeed ?? newSampleSeed();
         visionSimulationSelect.value = state.visionSimulation;
         filterSimulatedLossCheckbox.checked = state.filterSimulatedLoss;
         updateSimulationFilterAvailability();
+    }
+
+    function applyTheme() {
+        document.documentElement.dataset.theme = themeSelect.value;
     }
 
     function cssColorToHex(value) {
@@ -120,6 +131,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const pairFg = pairFgText ? cssColorToHex(pairFgText) : null;
         const pairBg = pairBgText ? cssColorToHex(pairBgText) : null;
         const featuredPairError = hasFeaturedPair && (!pairFgText || !pairBgText || !pairFg || !pairBg);
+        const darkFgText = darkFgInput.value.trim();
+        const darkBgText = darkBgInput.value.trim();
+        const hasDarkPair = Boolean(darkFgText || darkBgText);
+        const darkFg = darkFgText ? cssColorToHex(darkFgText) : null;
+        const darkBg = darkBgText ? cssColorToHex(darkBgText) : null;
+        const darkPairError = hasDarkPair && (!darkFgText || !darkBgText || !darkFg || !darkBg);
+        const hasAnyFeaturedPair = hasFeaturedPair || hasDarkPair;
         const visionType = visionSimulationSelect.value;
         const filterSimulatedLoss = filterSimulatedLossCheckbox.checked && visionType !== 'none';
         const targetDisagreement = disagreementFilter.value;
@@ -145,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const featuredPairIsOnlyLockedPair = exactPair && pairFg && pairBg &&
             pairFg.toLowerCase() === fixedFgInput.value.toLowerCase() &&
             pairBg.toLowerCase() === fixedBgInput.value.toLowerCase();
-        const requestedSampleCount = featuredPairIsOnlyLockedPair ? 0 : (exactPair ? 1 : (hasFeaturedPair ? 25 : 26));
+        const requestedSampleCount = featuredPairIsOnlyLockedPair ? 0 : (exactPair ? 1 : (hasAnyFeaturedPair ? 25 : 26));
 
         while (generatedCount < requestedSampleCount && attempts < maxAttempts) {
             attempts++;
@@ -179,13 +197,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (hasFeaturedPair) {
             if (featuredPairError) {
-                statusMsg.textContent = 'Enter a valid, opaque CSS color for both FG and BG to show the featured pair.';
+                statusMsg.textContent = 'Enter a valid, opaque CSS color for both light FG and BG to show the featured pair.';
             } else {
                 const featured = calculateResult(pairFg, pairBg, wcagThresh, apcaThresh);
                 featured.fgLabel = pairFgText;
                 featured.bgLabel = pairBgText;
                 featured.visionSimulation = getVisionSimulation(featured, visionType, wcagThresh, apcaThresh);
-                renderFeatured(featured, wcagSample, apcaSample, 'Featured pair');
+                const dark = !darkPairError && darkFg && darkBg ? calculateResult(darkFg, darkBg, wcagThresh, apcaThresh) : null;
+                if (dark) {
+                    dark.fgLabel = darkFgText;
+                    dark.bgLabel = darkBgText;
+                    dark.visionSimulation = getVisionSimulation(dark, visionType, wcagThresh, apcaThresh);
+                }
+                renderFeatured(featured, wcagSample, apcaSample, 'Featured pair', dark);
+            }
+        } else if (hasDarkPair) {
+            if (darkPairError) {
+                statusMsg.textContent = 'Enter a valid, opaque CSS color for both dark FG and BG to show the dark featured pair.';
+            } else {
+                const dark = calculateResult(darkFg, darkBg, wcagThresh, apcaThresh);
+                dark.fgLabel = darkFgText;
+                dark.bgLabel = darkBgText;
+                dark.visionSimulation = getVisionSimulation(dark, visionType, wcagThresh, apcaThresh);
+                renderFeatured(dark, wcagSample, apcaSample, 'Featured pair');
             }
         } else if (sample.length) {
             const hardestIndex = sample.reduce((bestIndex, result, index) => {
@@ -200,7 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sample.forEach(result => renderCard(result, wcagSample, apcaSample, resultsContainer));
         
         comboCountEl.textContent = sample.length;
-        if (featuredPairError) {
+        if (featuredPairError || darkPairError) {
             // The specific invalid-field message above is more useful than a sample count.
         } else if (filterSimulatedLoss && generatedCount === 0) {
             statusMsg.textContent = `No sample pair matched the current filters and lost a selected pass under the ${VISION_LABELS[visionType]} simulation in ${attempts} tries.`;
@@ -263,7 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     }
 
-    function renderFeatured(data, wcagSample, apcaSample, heading) {
+    function renderFeatured(data, wcagSample, apcaSample, heading, darkData = null) {
         const sectionHeading = document.createElement('h2');
         sectionHeading.id = 'featured-heading';
         sectionHeading.textContent = heading;
@@ -274,7 +308,22 @@ document.addEventListener('DOMContentLoaded', () => {
             ? 'This is the pair with the lowest normalized WCAG or APCA score among the generated sample.'
             : 'This pair is shared separately from the random sample filters below.';
         featuredContainer.appendChild(explanation);
-        renderCard(data, wcagSample, apcaSample, featuredContainer, true);
+        if (!darkData) {
+            renderCard(data, wcagSample, apcaSample, featuredContainer, true);
+            return;
+        }
+        const modeGrid = document.createElement('div');
+        modeGrid.className = 'featured-mode-grid';
+        [['Light pair', data], ['Dark pair', darkData]].forEach(([label, pair]) => {
+            const mode = document.createElement('div');
+            mode.className = 'featured-mode';
+            const modeHeading = document.createElement('h3');
+            modeHeading.textContent = label;
+            mode.appendChild(modeHeading);
+            renderCard(pair, wcagSample, apcaSample, mode, true);
+            modeGrid.appendChild(mode);
+        });
+        featuredContainer.appendChild(modeGrid);
     }
 
     function renderCard(data, wcagSample, apcaSample, destination = resultsContainer, isFeatured = false) {
@@ -349,6 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.appendChild(typeSamples);
         card.appendChild(details);
         destination.appendChild(card);
+        return card;
     }
 
     // --- EVENT LISTENERS ---
@@ -367,6 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
         generateCards();
     });
     visionSimulationSelect.addEventListener('change', updateSimulationFilterAvailability);
+    themeSelect.addEventListener('change', applyTheme);
     generateButton.addEventListener('click', () => {
         seedInput.value = newSampleSeed();
     });
@@ -378,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     function updateFallbackUrl() {
         const url = new URL(settingsForm.action, window.location.href);
-        ['filter', 'range', 'wcag', 'apca', 'lockFg', 'fg', 'lockBg', 'bg', 'pairFg', 'pairBg', 'seed', 'vision', 'simFail'].forEach(key => url.searchParams.delete(key));
+        ['filter', 'range', 'wcag', 'apca', 'lockFg', 'fg', 'lockBg', 'bg', 'pairFg', 'pairBg', 'darkFg', 'darkBg', 'seed', 'vision', 'simFail', 'theme'].forEach(key => url.searchParams.delete(key));
         for (const [key, value] of new FormData(settingsForm)) url.searchParams.set(key, value);
         window.history.replaceState(null, '', url);
     }
