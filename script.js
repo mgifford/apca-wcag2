@@ -9,6 +9,7 @@ import {
     simulateColorBlindness,
 } from './lib/contrast-utils.mjs';
 import { readExplorerState } from './lib/share-state.mjs';
+import { createSeededColorGenerator } from './lib/sample-seed.mjs';
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- DOM ELEMENTS ---
@@ -72,18 +73,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (window.crypto?.getRandomValues) window.crypto.getRandomValues(value);
         else value[0] = Math.floor(Math.random() * 4294967296);
         return String(value[0]);
-    }
-
-    function createSeededColorGenerator(seedValue) {
-        let state = Number(seedValue) >>> 0;
-        return () => {
-            state += 0x6D2B79F5;
-            let value = state;
-            value = Math.imul(value ^ value >>> 15, value | 1);
-            value ^= value + Math.imul(value ^ value >>> 7, value | 61);
-            value = (value ^ value >>> 14) >>> 0;
-            return `#${value.toString(16).padStart(8, '0').slice(-6)}`;
-        };
     }
 
     function applyShareState() {
@@ -153,13 +142,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const maxAttempts = 2000; 
         const nextRandomColor = createSeededColorGenerator(seedInput.value);
         const sample = [];
-        const requestedSampleCount = exactPair ? 1 : (hasFeaturedPair ? 25 : 26);
+        const featuredPairIsOnlyLockedPair = exactPair && pairFg && pairBg &&
+            pairFg.toLowerCase() === fixedFgInput.value.toLowerCase() &&
+            pairBg.toLowerCase() === fixedBgInput.value.toLowerCase();
+        const requestedSampleCount = featuredPairIsOnlyLockedPair ? 0 : (exactPair ? 1 : (hasFeaturedPair ? 25 : 26));
 
         while (generatedCount < requestedSampleCount && attempts < maxAttempts) {
             attempts++;
             
             const fg = lockFgCheckbox.checked ? fixedFgInput.value : nextRandomColor();
             const bg = lockBgCheckbox.checked ? fixedBgInput.value : nextRandomColor();
+
+            if (hasFeaturedPair && pairFg && pairBg && fg.toLowerCase() === pairFg.toLowerCase() && bg.toLowerCase() === pairBg.toLowerCase()) continue;
             
             const res = calculateResult(fg, bg, wcagThresh, apcaThresh);
             
@@ -210,6 +204,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // The specific invalid-field message above is more useful than a sample count.
         } else if (filterSimulatedLoss && generatedCount === 0) {
             statusMsg.textContent = `No sample pair matched the current filters and lost a selected pass under the ${VISION_LABELS[visionType]} simulation in ${attempts} tries.`;
+        } else if (featuredPairIsOnlyLockedPair) {
+            statusMsg.textContent = 'The featured pair is also the only locked pair, so there are no other pairs to show in the sample.';
         } else if (exactPair && generatedCount === 0) {
             statusMsg.textContent = 'The locked color pair does not match this filter. Change the filter or unlock one color to explore alternatives.';
         } else {
@@ -341,6 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="tag ${data.apcaPass ? 'pass' : 'fail'}">${data.apcaPass ? 'PASS' : 'FAIL'}</span>
             </p>
             ${simulationDetails}
+            ${isFeatured ? '' : `<button type="button" class="feature-pair-button" data-fg="${data.fgHex}" data-bg="${data.bgHex}" aria-label="Feature this pair: foreground ${data.fgHex}, background ${data.bgHex}">Feature this pair</button>`}
             
             <div class="links-row">
                 <a href="${wcagUrl}" target="_blank" class="link-btn" title="Verify at OddContrast">Check WCAG ↗</a>
@@ -360,6 +357,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // The app computes cards locally because GitHub Pages is a static host.
     document.body.addEventListener('htmx:afterRequest', event => {
         if (event.detail.elt === settingsForm || settingsForm.contains(event.detail.elt)) generateCards();
+    });
+    resultsContainer.addEventListener('click', event => {
+        const button = event.target.closest?.('.feature-pair-button');
+        if (!button) return;
+        pairFgInput.value = button.dataset.fg;
+        pairBgInput.value = button.dataset.bg;
+        updateFallbackUrl();
+        generateCards();
     });
     visionSimulationSelect.addEventListener('change', updateSimulationFilterAvailability);
     generateButton.addEventListener('click', () => {
