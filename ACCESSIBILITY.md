@@ -2,24 +2,19 @@
 
 ## 1. Our commitment
 
-We believe accessibility is a subset of quality. This project commits to **WCAG 2.2 AA** standards for all documentation and example code. We track our progress publicly to remain accountable to our users.
+We believe accessibility is a subset of quality. The project aims to follow **WCAG 2.2 AA** patterns in its documentation and example code, but does not claim formal conformance. Review findings and known limitations should be tracked in issues and pull requests.
 
 This project — **apca-wcag2** — exists specifically to help accessibility practitioners, designers, and developers understand the differences and relationships between WCAG 2.x contrast ratios and the Advanced Perceptual Contrast Algorithm (APCA). Color contrast is therefore both our subject matter and our primary accessibility obligation.
 
-## 2. Real-time health metrics
+## 2. Current checks
 
-| Metric | Status / Value |
-| :--- | :--- |
-| **Open A11y Issues** | [View open accessibility issues](https://github.com/mgifford/apca-wcag2/labels/accessibility) |
-| **Automated Test Pass Rate** | Monitored via link checking and documentation validation |
-| **A11y PRs Merged (MTD)** | Tracked in [project insights](https://github.com/mgifford/apca-wcag2/pulse) |
-| **Browser Support** | Last 2 major versions of Chrome, Firefox, Safari |
+The repository runs its Node test suite and JavaScript syntax checks in GitHub Actions. Browser and manual accessibility checks are described in [TESTING.md](./TESTING.md); automated scan results are not a conformance claim.
 
 ## 3. Contributor requirements (the guardrails)
 
 To contribute to this repo, you must follow these guidelines:
 
-- **Color contrast:** All UI elements must meet the thresholds defined in [Section 6 (Color Contrast Best Practices)](#6-color-contrast-accessibility-best-practices) of this document.
+- **Color contrast:** UI text and controls should meet applicable WCAG contrast requirements. The explorer's WCAG/APCA outputs are educational comparisons and do not prove that the site or a tested design conforms.
 - **Documentation testing:** All documentation examples must follow accessibility best practices.
 - **Keyboard accessibility:** All interactive elements must be fully keyboard-operable.
 - **Non-color cues:** Results must never be conveyed by color alone — numeric values and text labels are required.

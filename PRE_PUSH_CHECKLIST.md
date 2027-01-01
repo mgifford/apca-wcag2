@@ -1,80 +1,13 @@
-# Pre-Push Checklist
+# Pull request checklist
 
-## ✅ Resolved Issues
+Use this checklist for changes to the explorer. It replaces the original machine-specific pre-push notes.
 
-### Stashed files
-- **Dropped `stash@{0}`:** Old calculator version superseded by newer explorer  
-- **Current staged files:** All contain final integrated edits (logo, social metadata, manual APCA math)
+- [ ] Describe the change and its user-facing effect.
+- [ ] Run `npm test` and `npm run check`; report results.
+- [ ] For UI changes, follow the browser and accessibility checks in [TESTING.md](./TESTING.md) and report which ones were run.
+- [ ] Confirm URL state, seeded sample, lock behavior, and filters affected by the change.
+- [ ] Check static hosting paths and external assets when they are affected.
+- [ ] Update documentation and `AGENTS.md` in the same change when commands, dependencies, architecture, or deployment behavior changes.
+- [ ] State known limitations; do not describe exploratory results as compliance certification.
 
-### Files Updated
-- ✅ **index.html** — Social metadata (OG + Twitter), canonical URL, theme color, logo image
-- ✅ **script.js** — Manual APCA/WCAG calculations, color range filtering, local thresholds
-- ✅ **style.css** — Footer, Bluesky integration, contrast card styling
-
-### Assets Generated
-- ✅ **assets/logo.svg** — Venn diagram mark (4KB, scalable)
-- ✅ **assets/social-card.svg** — Vector social preview (4KB)
-- ✅ **assets/social-card.png** — Raster PNG for LinkedIn/Twitter (100KB, 1200×630)
-
-### Infrastructure
-- ✅ **.gitignore** — Prevents .DS_Store commits
-- ✅ **LOCAL_PREVIEW.md** — Setup guide for local server testing
-
----
-
-## 📋 Before Pushing
-
-1. **Start local server:**
-   ```bash
-   cd /Users/mgifford/Documents/GitHub/apca-wcag2
-   python3 -m http.server 8010
-   ```
-
-2. **Visual review:**
-   - [ ] Logo displays above heading
-   - [ ] All controls render correctly
-   - [ ] Generate button works
-   - [ ] External links functional
-   - [ ] Keyboard navigation works
-
-3. **Social card preview:**
-   - [ ] Visit https://www.opengraph.xyz/
-   - [ ] Paste `http://localhost:8010`
-   - [ ] Verify branded card image shows (1200×630)
-
-4. **Console check:**
-   - [ ] No JS errors (F12 → Console)
-   - [ ] All assets load (Network tab)
-   - [ ] No 404s or CORS issues
-
----
-
-## 🚀 Ready to Push
-
-Once satisfied with local preview:
-
-```bash
-git push origin main
-```
-
-This will deploy to: **https://mgifford.github.io/apca-wcag2/**
-
----
-
-## Social Share Test (Post-Push)
-
-1. **LinkedIn Post Inspector:**
-   - URL: `https://mgifford.github.io/apca-wcag2/`
-   - Should show branded preview with PNG card
-
-2. **Twitter Card Validator:**
-   - URL: `https://mgifford.github.io/apca-wcag2/`
-   - Verify card displays correctly
-
-3. **Bluesky Post:**
-   - Already integrated with Likes display
-   - Post ID: `3m6z6uvvjqc2s`
-
----
-
-**All files staged. Ready for your local review.**
+The list is a review aid. Do not claim a check passed unless it was actually run.

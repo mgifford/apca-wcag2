@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Last reviewed: 2027-01-01. Revisit this file when the architecture, dependencies, commands, or deployment behavior changes; do not wait for the annual review if implementation has changed.
+
 ## Project Purpose
 apca-wcag2 is a public-facing reference and demonstration project exploring the relationship between the Advanced Perceptual Contrast Algorithm (APCA) and WCAG 2.x contrast requirements.
 
@@ -22,10 +24,7 @@ They must not be presented as definitive accessibility compliance determinations
 Responsibility for interpreting and applying results rests with qualified human experts.
 
 ## Scope
-The project consists of:
-- Explanatory content about contrast models
-- Static HTML/CSS/JS tools or demos for contrast comparison
-- Client-side calculations only
+The project is a static GitHub Pages site with a browser-based contrast explorer, ES modules, and client-side calculations. htmx is pinned as a CDN script for live URL state; the page does not depend on server-side rendering.
 
 No server-side processing or authoritative evaluation is assumed unless explicitly documented.
 
@@ -99,14 +98,10 @@ Given the visual nature of contrast exploration, some visualizations may not be 
 - Document any third-party libraries used, including purpose and limitations.
 - Do not commit secrets or API keys.
 
-## Testing Expectations
-Manual testing is required for meaningful changes:
-- Keyboard-only interaction testing
-- Focus visibility verification
-- Verification that results are perceivable without color
-- Zoom testing up to 200%
+## Testing expectations
+Run `npm test` and `npm run check` for changes that affect code. CI runs both checks on pull requests and pushes to `main`.
 
-Automated tests are encouraged for calculation logic but do not replace manual review.
+Use the repeatable browser and accessibility checklist in [TESTING.md](./TESTING.md) for UI changes. Automated checks do not replace keyboard, screen-reader, zoom, responsive layout, and content review. Record what you checked and any known limits in the pull request.
 
 ## Contribution Standards
 Pull requests should include:
