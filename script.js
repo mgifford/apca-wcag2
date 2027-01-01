@@ -8,6 +8,7 @@ import {
     getColorRange,
     calculateResult,
 } from './lib/contrast-utils.mjs';
+import { readExplorerState, writeExplorerState } from './lib/share-state.mjs';
 
 document.addEventListener('DOMContentLoaded', () => {
     // --- DOM ELEMENTS ---
@@ -27,6 +28,37 @@ document.addEventListener('DOMContentLoaded', () => {
     const fixedFgInput = document.getElementById('fixed-fg');
     const lockBgCheckbox = document.getElementById('lock-bg');
     const fixedBgInput = document.getElementById('fixed-bg');
+
+    function applyShareState() {
+        const state = readExplorerState(new URLSearchParams(window.location.search));
+        disagreementFilter.value = state.disagreementFilter;
+        colorRangeFilter.value = state.colorRangeFilter;
+        wcagThresholdSelect.value = state.wcagThreshold;
+        apcaThresholdSelect.value = state.apcaThreshold;
+        lockFgCheckbox.checked = state.lockForeground;
+        fixedFgInput.value = state.foregroundColor;
+        lockBgCheckbox.checked = state.lockBackground;
+        fixedBgInput.value = state.backgroundColor;
+    }
+
+    function getShareState() {
+        return {
+            disagreementFilter: disagreementFilter.value,
+            colorRangeFilter: colorRangeFilter.value,
+            wcagThreshold: wcagThresholdSelect.value,
+            apcaThreshold: apcaThresholdSelect.value,
+            lockForeground: lockFgCheckbox.checked,
+            foregroundColor: fixedFgInput.value,
+            lockBackground: lockBgCheckbox.checked,
+            backgroundColor: fixedBgInput.value,
+        };
+    }
+
+    function updateShareUrl() {
+        const url = writeExplorerState(window.location.href, getShareState());
+        window.history.replaceState(null, '', url);
+        return url.toString();
+    }
 
     function generateCards() {
         resultsContainer.innerHTML = '';
@@ -197,14 +229,25 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Generate Button
     generateButton.addEventListener('click', generateCards);
-    
-    // Auto-regenerate on changes
-    disagreementFilter.addEventListener('change', generateCards);
-    colorRangeFilter.addEventListener('change', generateCards);
-    wcagThresholdSelect.addEventListener('change', generateCards);
-    apcaThresholdSelect.addEventListener('change', generateCards);
+
+    function handleSettingsChange() {
+        updateShareUrl();
+        generateCards();
+    }
+
+    [
+        disagreementFilter,
+        colorRangeFilter,
+        wcagThresholdSelect,
+        apcaThresholdSelect,
+        lockFgCheckbox,
+        fixedFgInput,
+        lockBgCheckbox,
+        fixedBgInput,
+    ].forEach(control => control.addEventListener('change', handleSettingsChange));
 
     // Initial Load
+    applyShareState();
     generateCards();
 
 });
