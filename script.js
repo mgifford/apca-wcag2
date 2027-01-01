@@ -142,13 +142,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const maxAttempts = 2000; 
         const nextRandomColor = createSeededColorGenerator(seedInput.value);
         const sample = [];
-        const requestedSampleCount = exactPair ? 1 : (hasFeaturedPair ? 25 : 26);
+        const featuredPairIsOnlyLockedPair = exactPair && pairFg && pairBg &&
+            pairFg.toLowerCase() === fixedFgInput.value.toLowerCase() &&
+            pairBg.toLowerCase() === fixedBgInput.value.toLowerCase();
+        const requestedSampleCount = featuredPairIsOnlyLockedPair ? 0 : (exactPair ? 1 : (hasFeaturedPair ? 25 : 26));
 
         while (generatedCount < requestedSampleCount && attempts < maxAttempts) {
             attempts++;
             
             const fg = lockFgCheckbox.checked ? fixedFgInput.value : nextRandomColor();
             const bg = lockBgCheckbox.checked ? fixedBgInput.value : nextRandomColor();
+
+            if (hasFeaturedPair && pairFg && pairBg && fg.toLowerCase() === pairFg.toLowerCase() && bg.toLowerCase() === pairBg.toLowerCase()) continue;
             
             const res = calculateResult(fg, bg, wcagThresh, apcaThresh);
             
@@ -199,6 +204,8 @@ document.addEventListener('DOMContentLoaded', () => {
             // The specific invalid-field message above is more useful than a sample count.
         } else if (filterSimulatedLoss && generatedCount === 0) {
             statusMsg.textContent = `No sample pair matched the current filters and lost a selected pass under the ${VISION_LABELS[visionType]} simulation in ${attempts} tries.`;
+        } else if (featuredPairIsOnlyLockedPair) {
+            statusMsg.textContent = 'The featured pair is also the only locked pair, so there are no other pairs to show in the sample.';
         } else if (exactPair && generatedCount === 0) {
             statusMsg.textContent = 'The locked color pair does not match this filter. Change the filter or unlock one color to explore alternatives.';
         } else {
@@ -330,6 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="tag ${data.apcaPass ? 'pass' : 'fail'}">${data.apcaPass ? 'PASS' : 'FAIL'}</span>
             </p>
             ${simulationDetails}
+            ${isFeatured ? '' : `<button type="button" class="feature-pair-button" data-fg="${data.fgHex}" data-bg="${data.bgHex}" aria-label="Feature this pair: foreground ${data.fgHex}, background ${data.bgHex}">Feature this pair</button>`}
             
             <div class="links-row">
                 <a href="${wcagUrl}" target="_blank" class="link-btn" title="Verify at OddContrast">Check WCAG ↗</a>
@@ -349,6 +357,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // The app computes cards locally because GitHub Pages is a static host.
     document.body.addEventListener('htmx:afterRequest', event => {
         if (event.detail.elt === settingsForm || settingsForm.contains(event.detail.elt)) generateCards();
+    });
+    resultsContainer.addEventListener('click', event => {
+        const button = event.target.closest?.('.feature-pair-button');
+        if (!button) return;
+        pairFgInput.value = button.dataset.fg;
+        pairBgInput.value = button.dataset.bg;
+        updateFallbackUrl();
+        generateCards();
     });
     visionSimulationSelect.addEventListener('change', updateSimulationFilterAvailability);
     generateButton.addEventListener('click', () => {

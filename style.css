@@ -265,6 +265,29 @@ h1, h2 {
     box-shadow: 0 6px 12px rgba(0,0,0,0.15);
 }
 
+.feature-pair-button {
+    width: 100%;
+    min-height: 44px;
+    margin: 10px 0 6px;
+    padding: 9px 12px;
+    border: 2px solid #31566e;
+    border-radius: 6px;
+    background: #e7f0f5;
+    color: #17384e;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.feature-pair-button:hover {
+    background: #d4e5ee;
+}
+
+.feature-pair-button:focus-visible {
+    outline: 3px solid #075ea8;
+    outline-offset: 2px;
+}
+
 /* One full-width color field per card holding both algorithm samples.
    Each sample's font size is set inline per card from its own threshold. */
 .sample-patch {
