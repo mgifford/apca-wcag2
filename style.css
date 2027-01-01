@@ -25,7 +25,7 @@ h1, h2 {
 }
 
 .controls-container {
-    max-width: 1200px;
+    max-width: 1600px;
     margin: 0 auto 30px;
     padding: 25px;
     background-color: #ffffff;
@@ -176,40 +176,80 @@ h1, h2 {
 }
 
 #results-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    align-items: stretch;
+    gap: 18px;
+    max-width: 1600px;
+    margin: 0 auto;
 }
 
 #featured-container {
-    max-width: 1200px;
-    margin: 0 auto 24px;
+    max-width: 1600px;
+    margin: 0 auto 32px;
 }
 
 #featured-container h2 {
-    margin-bottom: 6px;
+    margin: 0 0 8px;
+    text-align: left;
 }
 
 .featured-explanation {
-    text-align: center;
-    margin: 0 0 12px;
+    margin: 0 0 14px;
+    max-width: 75ch;
 }
 
 .featured-card {
-    width: min(100%, 560px);
-    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 16px 24px;
+    width: 100%;
+    max-width: 1240px;
+    box-sizing: border-box;
     border: 2px solid #64748b;
+    padding: 22px;
+}
+
+.featured-card .sample-patch {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 210px;
+    margin: 0;
+}
+
+.featured-card .type-samples {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+}
+
+.featured-card .details {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
 }
 
 .sample-guidance {
-    max-width: 1200px;
-    margin: 0 auto 16px;
+    max-width: 1600px;
+    margin: 0 auto 22px;
     color: #333;
 }
 
+#sample-pairs {
+    max-width: 1600px;
+    margin: 0 auto 24px;
+}
+
+#sample-pairs-heading {
+    text-align: left;
+    margin: 0 0 16px;
+}
+
 .contrast-card {
-    width: 260px;
+    width: auto;
+    min-width: 0;
+    box-sizing: border-box;
     background: white;
     border-radius: 10px;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
@@ -462,5 +502,21 @@ h1, h2 {
 
     .featured-pair-controls p {
         grid-column: 1;
+    }
+}
+
+@media (max-width: 760px) {
+    .featured-card {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+    }
+
+    .featured-card .details {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .featured-card .sample-patch {
+        min-height: 160px;
     }
 }
